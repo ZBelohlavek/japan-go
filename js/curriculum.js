@@ -111,6 +111,26 @@ window.CURRICULUM = {
       ]
     },
     {
+      id: "time",
+      title: "Bigger numbers, counting and time",
+      goal: "Read prices, count people and things, and tell the time.",
+      items: [
+        { id: "t1", jp: "二十", kana: "にじゅう", ro: "nijuu", en: "20", note: "Two tens. 三十 is 30, 九十九 is 99." },
+        { id: "t2", jp: "五百円", kana: "ごひゃくえん", ro: "gohyaku en", en: "500 yen", note: "Three hundreds are irregular: 三百 sanbyaku (300), 六百 roppyaku (600), 八百 happyaku (800)." },
+        { id: "t3", jp: "一万円", kana: "いちまんえん", ro: "ichiman en", en: "10,000 yen", note: "Japanese counts in 万 (10,000s). 三万円 is 30,000 yen." },
+        { id: "t4", jp: "一つ", kana: "ひとつ", ro: "hitotsu", en: "One (thing)", note: "For counting things you order: 二つ futatsu, 三つ mittsu, 四つ yottsu." },
+        { id: "t5", jp: "二つください", kana: "ふたつください", ro: "futatsu kudasai", en: "Two, please", parts: ["二つ", "ください"] },
+        { id: "t6", jp: "何人ですか？", kana: "なんにんですか？", ro: "nannin desu ka?", en: "How many people?", note: "The first thing restaurant staff ask.", parts: ["何人", "ですか？"] },
+        { id: "t7", jp: "二人です", kana: "ふたりです", ro: "futari desu", en: "Two people", note: "一人 hitori is one person. From three on it's regular: 三人 sannin, 四人 yonin.", parts: ["二人", "です"] },
+        { id: "t8", jp: "今、何時ですか？", kana: "いま、なんじですか？", ro: "ima, nanji desu ka?", en: "What time is it now?", parts: ["今、", "何時", "ですか？"] },
+        { id: "t9", jp: "三時です", kana: "さんじです", ro: "sanji desu", en: "It's 3 o'clock", note: "Number + 時 (ji). Watch out for 四時 yoji (4), 七時 shichiji (7), 九時 kuji (9).", parts: ["三時", "です"] },
+        { id: "t10", jp: "七時半", kana: "しちじはん", ro: "shichiji han", en: "7:30", note: "半 (han) means half past." },
+        { id: "t11", jp: "今日", kana: "きょう", ro: "kyou", en: "Today" },
+        { id: "t12", jp: "明日", kana: "あした", ro: "ashita", en: "Tomorrow" },
+        { id: "t13", jp: "何歳ですか？", kana: "なんさいですか？", ro: "nansai desu ka?", en: "How old are you?", note: "Answer with number + 歳 (sai): 二十五歳です nijuugo sai desu, I'm 25.", parts: ["何歳", "ですか？"] }
+      ]
+    },
+    {
       id: "food",
       title: "Food and drinks",
       goal: "Order, eat, and drink with new friends.",
@@ -355,6 +375,42 @@ window.CURRICULUM = {
           { jp: "ごちそうさまでした。", ro: "gochisousama deshita.", en: "Thanks for the meal.", why: "That's for after eating." }
         ] },
         { who: "them", jp: "ありがとうございます！", ro: "arigatou gozaimasu!", en: "Thank you very much!" }
+      ]
+    },
+    {
+      id: "dl-time", unit: "time", title: "Getting a table",
+      scene: "You and a friend walk up to a popular restaurant.",
+      lines: [
+        { who: "them", jp: "いらっしゃいませ！何人ですか？", ro: "irasshaimase! nannin desu ka?", en: "Welcome! How many people?" },
+        { who: "you", options: [
+          { jp: "二人です。", ro: "futari desu.", en: "Two people.", ok: true },
+          { jp: "二つください。", ro: "futatsu kudasai.", en: "Two, please.", why: "二つ counts things. For people it's 二人." },
+          { jp: "三時です。", ro: "sanji desu.", en: "It's 3 o'clock.", why: "They asked how many people." }
+        ] },
+        { who: "them", jp: "すみません、今いっぱいです。七時半はどうですか？", ro: "sumimasen, ima ippai desu. shichiji han wa dou desu ka?", en: "Sorry, we're full right now. How about 7:30?" },
+        { who: "you", prompt: "Check what time it is now.", options: [
+          { jp: "今、何時ですか？", ro: "ima, nanji desu ka?", en: "What time is it now?", ok: true },
+          { jp: "何人ですか？", ro: "nannin desu ka?", en: "How many people?", why: "That's their question to you." },
+          { jp: "いくらですか？", ro: "ikura desu ka?", en: "How much is it?", why: "You want the time, not a price." }
+        ] },
+        { who: "them", jp: "今、七時です。", ro: "ima, shichiji desu.", en: "It's 7 o'clock now." },
+        { who: "you", prompt: "Take the 7:30 table.", options: [
+          { jp: "わかりました。七時半、お願いします。", ro: "wakarimashita. shichiji han, onegai shimasu.", en: "Got it. 7:30, please.", ok: true },
+          { jp: "明日、お願いします。", ro: "ashita, onegai shimasu.", en: "Tomorrow, please.", why: "You want to eat today!" },
+          { jp: "ちがいます。", ro: "chigaimasu.", en: "That's not right.", why: "Nothing to correct." }
+        ] },
+        { who: "them", jp: "お待たせしました。ご注文は？", ro: "omatase shimashita. gochuumon wa?", en: "Thanks for waiting. What would you like to order?" },
+        { who: "you", prompt: "Order two beers.", options: [
+          { jp: "ビールを二つください。", ro: "biiru o futatsu kudasai.", en: "Two beers, please.", ok: true },
+          { jp: "ビールを二人ください。", ro: "biiru o futari kudasai.", en: "Two people of beer, please.", why: "二人 counts people. For things it's 二つ." },
+          { jp: "一万円です。", ro: "ichiman en desu.", en: "It's 10,000 yen.", why: "That's a price, not an order." }
+        ] },
+        { who: "them", jp: "はい！全部で千円です。", ro: "hai! zenbu de sen en desu.", en: "Sure! That's 1,000 yen in total." },
+        { who: "you", prompt: "How much was that?", options: [
+          { jp: "千円", ro: "sen en", en: "1,000 yen", ok: true },
+          { jp: "百円", ro: "hyaku en", en: "100 yen", why: "百 is 100. They said 千 (1,000)." },
+          { jp: "一万円", ro: "ichiman en", en: "10,000 yen", why: "万 is 10,000. They said 千 (1,000)." }
+        ] }
       ]
     },
     {

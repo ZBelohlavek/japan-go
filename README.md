@@ -4,7 +4,7 @@ A phone-friendly web app for learning enough Japanese to chat with people you me
 
 ## What's in it
 
-- **Learn**: 10 units (104 phrases) from first greetings to swapping contacts. Each unit is split into short lessons: see and hear a phrase, then get quizzed on it (meaning, saying it, listening, building the sentence from tiles).
+- **Learn**: 11 units (117 phrases) from first greetings to swapping contacts. Each unit is split into short lessons: see and hear a phrase, then get quizzed on it (meaning, saying it, listening, building the sentence from tiles).
 - **Skip ahead**: every unit has a "Test out" quiz; 80% or better completes the unit. The welcome screen and Settings offer a placement test that runs these in order until you miss. Inside a lesson, "I know this" skips the teaching and moves the phrase to a longer review gap if you then answer it right.
 - **Review**: spaced repetition. Phrases come back after 10 minutes, 1 day, 3 days, 1 week, 2 weeks, 1 month, 2 months, 4 months; a miss moves a phrase back two steps.
 - **Talk**: one practice conversation per unit where you pick your reply.
