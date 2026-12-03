@@ -262,3 +262,26 @@ h3 { font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color:
 }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---------- Kana ---------- */
+.nav a .glyph { font-weight: 700; line-height: 1.25; }
+.h-ja { color: var(--red); margin-left: 4px; }
+.seg { display: flex; gap: 4px; padding: 4px; background: var(--line); border-radius: 14px; margin: 14px 0 10px; }
+.seg button { flex: 1; padding: 10px 8px; border: 0; border-radius: 10px; background: transparent; font-weight: 600; cursor: pointer; color: var(--muted); }
+.seg button.on { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+.jp-block.kana-char .jp { font-size: 5rem; line-height: 1.15; font-weight: 500; }
+.jp-block.kana-char .ro { font-size: 1.4rem; font-weight: 700; }
+.ro-prompt { color: var(--blue); font-size: 2rem !important; }
+.options.kana-grid { grid-template-columns: 1fr 1fr; }
+.options.kana-grid .option { text-align: center; padding: 16px 8px; }
+.options.kana-grid .option .jp { font-size: 2.2rem; font-weight: 500; line-height: 1.2; }
+.kgrid { display: grid; gap: 6px; }
+.kcell {
+  display: grid; justify-items: center; padding: 8px 2px 6px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--card); cursor: pointer; min-width: 0;
+}
+.kcell b { font-size: 1.5rem; font-weight: 500; line-height: 1.2; }
+.kcell small { color: var(--muted); font-size: .75rem; }
+.kcell.l { background: var(--red-soft); border-color: transparent; }
+.kcell.m { background: var(--green-soft); border-color: transparent; }
+.kcell:active { transform: scale(.96); }

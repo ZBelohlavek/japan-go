@@ -8,6 +8,7 @@ A phone-friendly web app for learning enough Japanese to chat with people you me
 - **Skip ahead**: every unit has a "Test out" quiz; 80% or better completes the unit. The welcome screen and Settings offer a placement test that runs these in order until you miss. Inside a lesson, "I know this" skips the teaching and moves the phrase to a longer review gap if you then answer it right.
 - **Review**: spaced repetition. Phrases come back after 10 minutes, 1 day, 3 days, 1 week, 2 weeks, 1 month, 2 months, 4 months; a miss moves a phrase back two steps.
 - **Talk**: one practice conversation per unit where you pick your reply.
+- **Kana**: a reading track for hiragana and katakana (all basic, marked and blended characters, katakana's foreign sounds, and 20 real words per script). Same lessons, "I know this", per-unit "Test out" and spaced review as the phrases, plus a "Test out of it" run for a whole script and a tap-to-hear chart.
 - **Phrases**: searchable phrasebook with audio.
 - Audio uses the device's built-in Japanese voice (Web Speech API). Works offline once loaded (service worker) and can be added to the home screen.
 
@@ -27,6 +28,7 @@ Then open http://localhost:8000. To host it, serve the repository root as static
 index.html            page shell and bottom navigation
 css/styles.css        all styling (light and dark)
 js/curriculum.js      all course content (data only)
+js/kana.js            kana track content: hiragana and katakana units, words and charts (data only)
 js/app.js             app logic: state, speech, quizzes, review, screens, router
 sw.js                 offline cache (bump CACHE when files change)
 manifest.webmanifest  home-screen install info
@@ -80,6 +82,19 @@ Units appear in array order. Each unlocks when the one before it is complete. Le
 ```
 
 A dialogue unlocks when its unit is complete. Only use phrases from that unit or earlier ones in the correct replies.
+
+## Kana format (`js/kana.js`)
+
+`window.KANA = { scripts: [ { id: "hira" | "kata", title, sample, blurb, units, chart } ] }`
+
+Kana units have the same shape as phrase units and are saved the same way (`lessons`, `testedOut`, `items`), so ids must never change. Units unlock in order within their own script and never block the phrase course. A unit may set `lessonSize` (default 5).
+
+```js
+{ id: "h-ka", k: "hira", jp: "か", ro: "ka", note: "optional tip" }             // character
+{ id: "kw-biiru", k: "kata", jp: "ビール", ro: "biiru", en: "Beer", note: "..." } // word (has en)
+```
+
+Characters are generated from the row tables at the top of the file (ids `h-<key>` / `k-<key>`); words are listed in `HIRA_WORDS` / `KATA_WORDS` (ids `hw-<romaji>` / `kw-<romaji>`). Kana quizzes only use answers from the same script and never offer two choices that sound the same (じ/ぢ, お/を). `chart` is a list of `{ title, cols, cells: [itemId | null] }` grids.
 
 ## Saved progress (`localStorage["japango.v1"]`)
 
