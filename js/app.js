@@ -219,7 +219,7 @@
 
   function startSession(opts) {
     session = Object.assign({ steps: [], i: 0, firstTry: {}, correct: 0, answered: 0, requeued: new Set(), known: new Set() }, opts);
-    location.hash = "#/session";
+    location.hash = "#session";
     render();
   }
 
@@ -251,7 +251,7 @@
   function nextAfterLesson(unit, idx) {
     if (idx + 1 < unitLessons(unit).length) return { label: "Next lesson", go: () => startLesson(unit, idx + 1) };
     const dl = C.dialogues.find((d) => d.unit === unit.id);
-    if (dl) return { label: "Practice the conversation", go: () => { location.hash = "#/talk/" + dl.id; } };
+    if (dl) return { label: "Practice the conversation", go: () => { location.hash = "#talk-" + dl.id; } };
     return null;
   }
 
@@ -288,7 +288,7 @@
   function startPlacement() {
     const runFrom = (i) => {
       const unit = C.units[i];
-      if (!unit) { location.hash = "#/"; return; }
+      if (!unit) { location.hash = "#home"; return; }
       startTest(unit, (sess) => {
         if (sess.passed && C.units[i + 1]) return { label: "Next: " + C.units[i + 1].title, go: () => runFrom(i + 1), note: "Keep going to find your level, or stop here." };
         return null;
@@ -332,7 +332,7 @@
 
   function renderSession() {
     const sess = session;
-    if (!sess) { location.hash = "#/"; return; }
+    if (!sess) { location.hash = "#home"; return; }
     nav.hidden = true;
     if (sess.done) return renderSessionEnd(sess);
     const step = sess.steps[sess.i];
@@ -341,16 +341,14 @@
     const wrap = h('<div class="session"><div class="sess-top"><button class="icon-btn close" aria-label="Quit">✕</button><div class="bar"><span style="width:' + pct + '%"></span></div></div><div class="sess-body"></div><div class="sess-foot"></div></div>');
     app.appendChild(wrap);
     wrap.querySelector(".close").onclick = () => {
-      if (sess.i === 0 || confirmQuit()) { session = null; location.hash = sess.mode === "review" ? "#/review" : "#/"; }
+      const quit = () => { session = null; location.hash = sess.mode === "review" ? "#review" : "#home"; };
+      if (sess.i === 0) quit();
+      else ask("Quit this session? Progress in it won't be saved.", "Quit", quit);
     };
     const body = wrap.querySelector(".sess-body");
     const foot = wrap.querySelector(".sess-foot");
     if (step.kind === "learn") renderLearn(step, body, foot);
     else renderQuestion(step, body, foot);
-  }
-
-  function confirmQuit() {
-    return window.confirm ? window.confirm("Quit this session? Progress in it won't be saved.") : true;
   }
 
   function advance() {
@@ -503,7 +501,7 @@
       '<button class="btn ' + (next ? "ghost" : "primary") + ' home">Back to course</button></div></div>');
     app.appendChild(el);
     if (next) el.querySelector(".next").onclick = () => { session = null; next.go(); };
-    el.querySelector(".home").onclick = () => { session = null; location.hash = sess.mode === "review" ? "#/review" : "#/"; };
+    el.querySelector(".home").onclick = () => { session = null; location.hash = sess.mode === "review" ? "#review" : "#home"; };
   }
 
   function firstOpenLesson(unit) {
@@ -520,9 +518,9 @@
     const cur = currentUnit();
     app.innerHTML = "";
     const head = h('<section class="hero">' +
-      '<div class="hero-row"><h1>Japan Go <span lang="ja">日本語</span></h1><a class="icon-btn" href="#/settings" aria-label="Settings">⚙︎</a></div>' +
+      '<div class="hero-row"><h1>Japan Go <span lang="ja">日本語</span></h1><a class="icon-btn" href="#options" aria-label="Settings">⚙︎</a></div>' +
       '<div class="pills"><span class="pill">🔥 ' + streakNow() + " day" + (streakNow() === 1 ? "" : "s") + '</span><span class="pill">⭐ ' + S.xp + ' XP</span><span class="pill">📚 ' + nLearned + "/" + total + " phrases</span></div>" +
-      (due ? '<a class="due-banner" href="#/review"><b>' + due + " phrase" + (due === 1 ? "" : "s") + " to review</b><span>Keep them fresh →</span></a>" : "") +
+      (due ? '<a class="due-banner" href="#review"><b>' + due + " phrase" + (due === 1 ? "" : "s") + " to review</b><span>Keep them fresh →</span></a>" : "") +
       "</section>");
     app.appendChild(head);
 
@@ -557,7 +555,7 @@
         const best = S.dialogues[dl.id];
         const b = h('<button class="lesson talk' + (best != null ? " done" : "") + '"' + (ok ? "" : " disabled") + '><span class="l-dot">💬</span><span class="l-text"><b>Conversation: ' + esc(dl.title) + "</b><small>" +
           (best != null ? "Best: " + best + "%" : ok ? "Put it all together" : "Finish the lessons to unlock") + "</small></span></button>");
-        b.onclick = () => { location.hash = "#/talk/" + dl.id; };
+        b.onclick = () => { location.hash = "#talk-" + dl.id; };
         ub.appendChild(b);
       }
       if (!done) {
@@ -583,7 +581,7 @@
       '<div class="stats big"><div><b>' + due.length + '</b><span>due now</span></div><div><b>' + ids.length + '</b><span>learning</span></div><div><b>' + mastered + "</b><span>mastered</span></div></div>" +
       (due.length ? '<button class="btn primary start">Review ' + Math.min(due.length, 15) + " phrases</button>"
         : ids.length ? '<p class="center muted">All caught up! Next review ' + whenText(next) + '.</p><button class="btn ghost extra">Practice anyway</button>'
-          : '<p class="center muted">Finish a lesson and your phrases will show up here.</p><a class="btn primary" href="#/">Go to lessons</a>') +
+          : '<p class="center muted">Finish a lesson and your phrases will show up here.</p><a class="btn primary" href="#home">Go to lessons</a>') +
       "</section>");
     app.appendChild(el);
     const s = el.querySelector(".start"); if (s) s.onclick = () => startReview(false);
@@ -619,7 +617,7 @@
       const best = S.dialogues[d.id];
       const b = h('<button class="lesson talk' + (best != null ? " done" : "") + '"' + (ok ? "" : " disabled") + '><span class="l-dot">' + (ok ? "💬" : "🔒") + '</span><span class="l-text"><b>' + esc(d.title) + "</b><small>" +
         esc(u.title) + (best != null ? " · Best " + best + "%" : "") + "</small></span></button>");
-      b.onclick = () => { location.hash = "#/talk/" + d.id; };
+      b.onclick = () => { location.hash = "#talk-" + d.id; };
       list.appendChild(b);
     });
     app.appendChild(el);
@@ -627,10 +625,10 @@
 
   function renderDialogue(id) {
     const d = C.dialogues.find((x) => x.id === id);
-    if (!d) { location.hash = "#/talk"; return; }
+    if (!d) { location.hash = "#talk"; return; }
     nav.hidden = true;
     app.innerHTML = "";
-    const el = h('<div class="session chat"><div class="sess-top"><a class="icon-btn close" href="#/talk" aria-label="Back">✕</a><div class="chat-title"><b>' + esc(d.title) + '</b></div></div>' +
+    const el = h('<div class="session chat"><div class="sess-top"><a class="icon-btn close" href="#talk" aria-label="Back">✕</a><div class="chat-title"><b>' + esc(d.title) + '</b></div></div>' +
       '<div class="scene">' + esc(d.scene) + '</div><div class="bubbles"></div><div class="sess-foot chat-foot"></div></div>');
     app.appendChild(el);
     const bubbles = el.querySelector(".bubbles");
@@ -699,7 +697,7 @@
       save();
       foot.innerHTML = '<div class="end-card small"><h2>' + (score === 100 ? "Perfect conversation! 🎉" : "Conversation complete!") + "</h2>" +
         '<p class="muted">' + clean + " of " + choices + " replies right on the first try.</p></div>" +
-        '<button class="btn primary again">Play again</button><a class="btn ghost" href="#/">Back to course</a>';
+        '<button class="btn primary again">Play again</button><a class="btn ghost" href="#home">Back to course</a>';
       foot.querySelector(".again").onclick = () => renderDialogue(id);
     }
 
@@ -764,25 +762,47 @@
     el.querySelector(".autoplay").onchange = (e) => { s.autoplay = e.target.checked; save(); };
     el.querySelector(".rate").oninput = (e) => { s.rate = parseFloat(e.target.value); el.querySelector(".rate-v").textContent = s.rate.toFixed(2) + "×"; save(); };
     el.querySelector(".test-voice").onclick = () => speak("こんにちは");
-    el.querySelector(".export").onclick = async () => {
+    el.querySelector(".export").onclick = () => {
       const code = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
-      try { await navigator.clipboard.writeText(code); toast("Copied! Paste it on your other device."); }
-      catch (e) { window.prompt("Copy this code:", code); }
+      const done = () => toast("Copied! Paste it on your other device.");
+      const manual = () => codeBox("Copy this code and paste it on your other device.", code, null);
+      try { navigator.clipboard.writeText(code).then(done, manual); } catch (e) { manual(); }
     };
     el.querySelector(".import").onclick = () => {
-      const code = window.prompt("Paste your progress code:");
-      if (!code) return;
-      try {
-        const data = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
-        if (!data || data.v !== 1) throw new Error("bad");
-        S = Object.assign(freshState(), data);
-        save(); toast("Progress restored."); location.hash = "#/";
-      } catch (e) { toast("That code didn't work."); }
+      codeBox("Paste your progress code. This replaces progress on this device.", "", (code) => {
+        try {
+          const data = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+          if (!data || data.v !== 1) throw new Error("bad");
+          const base = freshState();
+          S = Object.assign(base, data, { settings: Object.assign(base.settings, data.settings || {}) });
+          save(); toast("Progress restored."); location.hash = "#home";
+        } catch (e) { toast("That code didn't work."); }
+      });
     };
     el.querySelector(".placement").onclick = startPlacement;
     el.querySelector(".reset").onclick = () => {
-      if (window.confirm("Erase all progress on this device?")) { S = freshState(); save(); location.hash = "#/"; render(); }
+      ask("Erase all progress on this device?", "Erase", () => { S = freshState(); save(); location.hash = "#home"; render(); });
     };
+  }
+
+  // In-page dialogs (browser confirm/prompt are blocked in some embedded viewers).
+  function ask(message, okLabel, onOk) {
+    const m = h('<div class="modal"><div class="modal-card"><p>' + esc(message) + '</p><button class="btn primary ok">' + esc(okLabel) + '</button><button class="btn ghost cancel">Cancel</button></div></div>');
+    document.body.appendChild(m);
+    m.querySelector(".cancel").onclick = () => m.remove();
+    m.querySelector(".ok").onclick = () => { m.remove(); onOk(); };
+  }
+
+  function codeBox(message, value, onSubmit) {
+    const m = h('<div class="modal"><div class="modal-card"><p>' + esc(message) + '</p><textarea rows="5" aria-label="Progress code"></textarea>' +
+      (onSubmit ? '<button class="btn primary ok">Restore</button>' : "") + '<button class="btn ghost cancel">Close</button></div></div>');
+    document.body.appendChild(m);
+    const ta = m.querySelector("textarea");
+    ta.value = value;
+    ta.focus();
+    if (value) ta.select();
+    m.querySelector(".cancel").onclick = () => m.remove();
+    if (onSubmit) m.querySelector(".ok").onclick = () => { const v = ta.value; m.remove(); if (v.trim()) onSubmit(v); };
   }
 
   function toast(msg) {
@@ -803,39 +823,39 @@
       '<button class="btn primary new">I\'m brand new</button>' +
       '<button class="btn ghost some">I know some. Find my level</button></section>');
     app.appendChild(el);
-    el.querySelector(".new").onclick = () => { S.onboarded = true; save(); location.hash = "#/"; render(); };
+    el.querySelector(".new").onclick = () => { S.onboarded = true; save(); location.hash = "#home"; render(); };
     el.querySelector(".some").onclick = () => { S.onboarded = true; save(); startPlacement(); };
   }
 
   // ---------- Router ----------
 
+  // Routes are plain hash names: #home, #review, #talk, #talk-<dialogueId>, #phrases, #options, #session.
   function render() {
-    const hash = location.hash || "#/";
-    const parts = hash.slice(2).split("/");
+    const route = (location.hash || "#home").slice(1) || "home";
     window.scrollTo(0, 0);
     if (!S.onboarded) return renderWelcome();
-    if (parts[0] === "session") return renderSession();
-    if (parts[0] === "talk" && parts[1]) return renderDialogue(parts[1]);
+    if (route === "session") return renderSession();
+    if (route.indexOf("talk-") === 0) return renderDialogue(route.slice(5));
     nav.hidden = false;
-    const tab = parts[0] || "learn";
-    nav.querySelectorAll("a").forEach((a) => a.classList.toggle("active", a.dataset.tab === (tab === "settings" ? "learn" : tab)));
+    const tab = ["review", "talk", "phrases"].indexOf(route) >= 0 ? route : "learn";
+    nav.querySelectorAll("a").forEach((a) => a.classList.toggle("active", a.dataset.tab === tab));
     const due = dueItems().length;
     const dot = nav.querySelector(".due-dot");
     dot.textContent = due; dot.hidden = !due;
-    if (tab === "review") return renderReview();
-    if (tab === "talk") return renderTalkList();
-    if (tab === "phrases") return renderPhrases();
-    if (tab === "settings") return renderSettings();
+    if (route === "review") return renderReview();
+    if (route === "talk") return renderTalkList();
+    if (route === "phrases") return renderPhrases();
+    if (route === "options") return renderSettings();
     return renderHome();
   }
 
   window.addEventListener("hashchange", () => {
-    if (location.hash !== "#/session" && session && !session.done) session = null;
+    if (location.hash !== "#session" && session && !session.done) session = null;
     render();
   });
   document.addEventListener("visibilitychange", () => {
     // Refresh review counts when coming back to the app, but never mid-lesson or mid-conversation.
-    if (!document.hidden && !session && !/^#\/talk\/./.test(location.hash)) render();
+    if (!document.hidden && !session && !/^#talk-/.test(location.hash)) render();
   });
 
   render();
