@@ -1,6 +1,6 @@
 // Offline support: serve app files from cache, refresh them in the background.
-const CACHE = "japango-v2";
-const FILES = ["./", "index.html", "css/styles.css", "js/curriculum.js", "js/app.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
+const CACHE = "japango-v3";
+const FILES = ["./", "index.html", "css/styles.css", "js/curriculum.js", "js/kana.js", "js/app.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
